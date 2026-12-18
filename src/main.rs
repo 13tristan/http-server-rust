@@ -1,42 +1,44 @@
-use core::panic;
 use std::{
-    io::{Read, Write},
+    io::{self, Read, Write},
     net::{TcpListener, TcpStream},
 };
+
+use crate::{parse::parse, response::ResponseHeader};
+
+mod parse;
+mod response;
 
 fn handle_client(mut stream: TcpStream) {
     println!("Client connected! :{}", stream.peer_addr().unwrap());
     let mut buffer = [0u8; 4096];
-    let msg = "Ping!".to_string();
-    let _ = stream.write_all(&String::into_bytes(msg)); //send ping to client
-
-    loop {
-        match stream.read(&mut buffer) {
-            Ok(0) => {
-                println!("Client disconnected! : {}", stream.peer_addr().unwrap());
-                break;
-            }
-            Ok(n) => {
-                println!("Client says: {}", String::from_utf8_lossy(&buffer[..n])) // read pong from client
-            }
-            Err(err) => eprintln!("{}", err),
+    match stream.read(&mut buffer) {
+        Ok(0) => {
+            println!("Client disconnected! : {}", stream.peer_addr().unwrap());
+        }
+        Ok(n) => {
+            // read bytes from client
+            parse(&buffer[..n]);
+        }
+        Err(err) => {
+            eprint!("{err}");
         }
     }
-}
-fn main() {
-    let listener = TcpListener::bind("127.0.0.1:80");
+    println!("EOF");
 
-    let listener = match listener {
-        Err(err) => {
-            panic!("{}", err);
-        }
-        Ok(listener) => {
-            println!("Server started on {:?}", listener.local_addr().unwrap());
-            listener
-        }
+    let header = ResponseHeader {
+        request_line: "HTTP/1.1 200 OK".to_string(),
+        content_type: "text/plain".to_string(),
+        body: String::from("Hello From Server!"),
     };
+    // send bytes to client
+    stream.write_all(header.format().as_bytes()).unwrap();
+}
+fn main() -> io::Result<()> {
+    let listener = TcpListener::bind("127.0.0.1:80")?;
 
     for stream in listener.incoming() {
-        handle_client(stream.unwrap());
+        let stream = stream.unwrap();
+        handle_client(stream);
     }
+    Ok(())
 }
