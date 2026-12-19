@@ -3,7 +3,6 @@ use crate::response::response_code::ResponseCode;
 pub mod content_types;
 pub mod response_code;
 
-
 pub struct ResponseHeader {
     pub response_type: ResponseCode,
     pub request_line: String,
@@ -16,7 +15,7 @@ impl ResponseHeader {
         Self {
             response_type: ResponseCode::Ok,
             request_line: String::from("HTTP/1.1"),
-            content_type: ContentTypes::TextPlain,
+            content_type: ContentTypes::Text,
             body: String::from(""),
         }
     }
@@ -71,8 +70,9 @@ fn response_type(response_type: &ResponseCode) -> (u16, String) {
 
 fn content_type(ct: &ContentTypes) -> String {
     let ct = match ct {
-        ContentTypes::TextPlain => "text/plain",
-        ContentTypes::TextHtml => "text/html",
+        ContentTypes::Text => "text/plain",
+        ContentTypes::Html => "text/html",
+        ContentTypes::Json => "application/json",
     };
 
     ct.to_string()
@@ -83,7 +83,7 @@ mod test {
     fn test_format() {
         let header = crate::ResponseHeader::new()
             .response_code(crate::response::ResponseCode::Ok)
-            .content_type(crate::response::ContentTypes::TextPlain)
+            .content_type(crate::response::ContentTypes::Text)
             .body(String::from("hello"))
             .format();
 

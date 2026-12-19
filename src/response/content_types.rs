@@ -1,4 +1,5 @@
 pub enum ContentTypes {
-    TextPlain,
-    TextHtml,
+    Text,
+    Html,
+    Json,
 }

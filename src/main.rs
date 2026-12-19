@@ -29,9 +29,9 @@ fn handle_client(mut stream: TcpStream) {
 
     // construct the response header
     let header = ResponseHeader::new()
-        .response_code(ResponseCode::NotFound)
-        .content_type(ContentTypes::TextHtml)
-        .body(String::from("<h1>404 Not Found</h1>"))
+        .response_code(ResponseCode::Ok)
+        .content_type(ContentTypes::Html)
+        .body(String::from("<h1>Hello from server<h1>"))
         .format();
 
     // send bytes to client
