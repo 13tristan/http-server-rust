@@ -5,7 +5,7 @@ This project is meant for learning the rust programming language.
 
 ## WHAT IT CAN DO
 
-For now, it can only read **_GET_** method with no paths. \
+For now, it can only read **_GET_** method with no paths. 
 
 - READ THE REQUEST HEADER BYTES AND PARSE
 - SEND A TEXT IN HTTP RESPONSE
