@@ -8,7 +8,7 @@ This project is meant for learning the rust programming language.
 For now, it can only read **_GET_** method with no paths.
 
 - READ THE REQUEST HEADER BYTES AND PARSE
-- SEND A TEXT IN HTTP RESPONSE
+- SEND HTTP RESPONSE
 
 ## RUN THE PROJECT
 
