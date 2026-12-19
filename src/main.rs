@@ -3,7 +3,10 @@ use std::{
     net::{TcpListener, TcpStream},
 };
 
-use crate::{parse::parse, response::ResponseHeader};
+use crate::{
+    parse::parse,
+    response::{ResponseHeader, content_types::ContentTypes, response_code::ResponseCode},
+};
 
 mod parse;
 mod response;
@@ -23,15 +26,17 @@ fn handle_client(mut stream: TcpStream) {
             eprint!("{err}");
         }
     }
-    println!("EOF");
 
-    let header = ResponseHeader {
-        request_line: "HTTP/1.1 200 OK".to_string(),
-        content_type: "text/plain".to_string(),
-        body: String::from("Hello From Server!"),
-    };
+    // construct the response header
+    let header = ResponseHeader::new()
+        .response_code(ResponseCode::NotFound)
+        .content_type(ContentTypes::TextHtml)
+        .body(String::from("<h1>404 Not Found</h1>"))
+        .format();
+
     // send bytes to client
-    stream.write_all(header.format().as_bytes()).unwrap();
+    stream.write_all(header.as_bytes()).unwrap();
+    println!("EOF");
 }
 fn main() -> io::Result<()> {
     let listener = TcpListener::bind("127.0.0.1:80")?;
